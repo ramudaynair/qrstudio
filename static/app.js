@@ -325,7 +325,7 @@
     downloadBtn.disabled = !enabled;
     downloadSvgBtn.disabled = !enabled;
     copyPngBtn.disabled = !enabled;
-    openLightboxBtn.disabled = previewImage.hidden;
+    openLightboxBtn.hidden = previewImage.hidden;
   }
 
   function clearPresetHighlight() {
@@ -387,7 +387,7 @@
       metaChips.hidden = true;
       statusCard.dataset.state = 'idle';
       statusTitle.textContent = 'Waiting for content';
-      statusMessage.textContent = 'Enter a URL or text to run a local ZXing-C++ decode check.';
+      statusMessage.textContent = 'Enter a link or text above to generate and verify your QR code.';
       downloadHint.hidden = true;
       setExportButtons(false);
       return;
@@ -445,7 +445,7 @@
       const passed = result.status.startsWith('Passed');
       statusCard.dataset.state = passed ? 'passed' : 'attention';
       statusTitle.textContent = passed ? 'Scan check passed' : result.status;
-      statusMessage.textContent = result.scan_message || 'Decoded accurately with local ZXing-C++.';
+      statusMessage.textContent = result.scan_message || 'Verified and ready to scan.';
 
       if (result.meta) {
         metaContrast.textContent = `${result.meta.contrast_ratio}:1`;

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fdfcfb">
-  <title>qr studio — local styled QR maker</title>
+  <title>qr studio — styled QR maker</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/favicon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,13 +28,6 @@
         </svg>
         <span class="brand-name"><strong>qr</strong>studio</span>
       </div>
-
-      <div class="topbar-right">
-        <div class="local-pill" title="Runs completely offline on your machine">
-          <span class="local-dot" aria-hidden="true"></span>
-          <span>Local</span>
-        </div>
-      </div>
     </header>
 
     <!-- Editorial panoramic art strip (Daylight mode) -->
@@ -45,7 +38,7 @@
       </div>
       <div class="hero-copy">
         <h1 class="hero-title">Craft a <em>quiet</em> code.</h1>
-        <p class="hero-sub">Styled locally with smooth vector geometry, honest contrast checks, and instant ZXing verification.</p>
+        <p class="hero-sub">Styled with smooth curves, contrast checks, and instant scan verification.</p>
       </div>
     </section>
 
@@ -80,7 +73,7 @@
       <!-- LEFT: Controls -->
       <section class="controls-pane anim-card" aria-label="QR code controls">
         <!-- Content input -->
-        <div class="glass-card">
+        <div class="glass-card content-card">
           <div class="card-head">
             <label for="data" id="data-label">Destination URL</label>
             <div class="segmented" role="group" aria-label="Content type">
@@ -99,7 +92,7 @@
         </div>
 
         <!-- Presets strip -->
-        <div class="glass-card">
+        <div class="glass-card presets-card">
           <div class="card-head compact">
             <span class="card-label">Palettes &amp; Presets</span>
             <button type="button" class="quiet-link" id="reset-defaults">Reset</button>
@@ -518,16 +511,8 @@
       <!-- RIGHT: Sticky Live Museum-Mat Preview -->
       <aside class="preview-pane anim-card" aria-label="Live QR code preview">
         <div class="glass-card preview-card">
-          <div class="preview-toolbar">
-            <div class="surface-switch" role="group" aria-label="Preview backdrop surface">
-              <button type="button" class="surface-btn active" data-surface="light" title="White mat">Light</button>
-              <button type="button" class="surface-btn" data-surface="dark" title="Dark surface">Dark</button>
-              <button type="button" class="surface-btn" data-surface="checker" title="Transparency checker">Checker</button>
-            </div>
-            <button type="button" class="pill-mini" id="open-lightbox" disabled title="Open full-screen scan preview">⤢ Inspect</button>
-          </div>
-
           <div class="preview-stage surface-light" id="preview-stage">
+            <button type="button" class="pill-mini inspect-float" id="open-lightbox" hidden title="Open full-screen scan preview">⤢ Inspect</button>
             <div class="loading-pill" id="loading-pill" hidden>
               <span class="spinner"></span>
               <span>Rendering</span>
@@ -548,7 +533,7 @@
                 </svg>
               </div>
               <strong>Your canvas is ready</strong>
-              <span>Paste a link or click <em>Fill demo link</em> to render and verify locally.</span>
+              <span>Paste a link or click <em>Fill demo link</em> to render and verify.</span>
             </div>
             <img id="preview-image" alt="Generated QR code preview" hidden>
           </div>
@@ -563,7 +548,7 @@
                   <span id="meta-version"></span>
                 </span>
               </div>
-              <p id="scan-message">Enter a URL or text to run a local ZXing-C++ decode check.</p>
+              <p id="scan-message">Enter a link or text above to generate and verify your QR code.</p>
             </div>
           </div>
 

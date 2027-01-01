@@ -19,15 +19,15 @@ def local_decode(image):
     try:
         import zxingcpp
     except ImportError:
-        return None, "Not tested", "Local decode is unavailable. Install zxing-cpp to enable scan checks."
+        return None, "Not tested", "Scan verification is unavailable."
     try:
         result = zxingcpp.read_barcode(image)
         decoded = result.text if result else None
         if decoded is None:
-            return None, "Needs attention", "Local decode failed. Try higher contrast or simpler shapes."
+            return None, "Needs attention", "Could not verify scan. Try higher contrast or simpler shapes."
         return decoded, "Decoded", ""
     except Exception:
-        return None, "Needs attention", "Local decode failed. Try higher contrast or simpler shapes."
+        return None, "Needs attention", "Could not verify scan. Try higher contrast or simpler shapes."
 
 
 def _relative_luminance(color: str) -> float:
@@ -68,7 +68,7 @@ def build_qr_meta(data: str, settings: dict, logo=None):
         status = "Passed local decode test"
     elif decode_status == "Decoded":
         status = "Needs attention"
-        message = "Local decode did not match the exact entered content."
+        message = "Scan check did not match the entered content."
     else:
         status = decode_status
 
