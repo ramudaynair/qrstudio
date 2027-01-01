@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en" data-theme="daylight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdfcfb">
+  <title>qr studio — local styled QR maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='vendor/gsap.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <!-- Full-viewport backdrop used in Blossom glass theme -->
+  <div class="blossom-backdrop" aria-hidden="true">
+    <img src="{{ url_for('static', filename='assets/bg-blossom.jpg') }}" alt="">
+    <div class="blossom-veil"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Minimal editorial top bar -->
+    <header class="topbar anim-top">
+      <div class="brand">
+        <svg class="brand-star" viewBox="0 0 28 28" width="22" height="22" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <line x1="14" y1="3" x2="14" y2="25"/>
+            <line x1="3" y1="14" x2="25" y2="14"/>
+            <line x1="6.2" y1="6.2" x2="21.8" y2="21.8"/>
+            <line x1="21.8" y1="6.2" x2="6.2" y2="21.8"/>
+          </g>
+        </svg>
+        <span class="brand-name"><strong>qr</strong>studio</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="theme-switch" role="group" aria-label="Visual theme">
+          <button type="button" class="theme-btn active" data-theme-pick="daylight" aria-pressed="true">Daylight</button>
+          <button type="button" class="theme-btn" data-theme-pick="blossom" aria-pressed="false">Blossom</button>
+        </div>
+        <div class="local-pill" title="Runs completely offline on your machine">
+          <span class="local-dot" aria-hidden="true"></span>
+          <span>Local</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Editorial panoramic art strip (Daylight mode) -->
+    <section class="hero-strip anim-hero" aria-label="Atelier header">
+      <div class="hero-art-wrap">
+        <img class="hero-art" src="{{ url_for('static', filename='assets/hero-daylight.jpg') }}" alt="Pastoral sunlit hillside illustration">
+        <div class="hero-art-fade"></div>
+      </div>
+      <div class="hero-copy">
+        <h1 class="hero-title">Craft a <em>quiet</em> code.</h1>
+        <p class="hero-sub">Styled locally with smooth vector geometry, honest contrast checks, and instant ZXing verification.</p>
+      </div>
+    </section>
+
+    <form id="qr-form" autocomplete="off" class="studio-grid">
+      <!-- Single source-of-truth hidden state fields (no duplicates) -->
+      <input type="hidden" name="input_mode" id="input_mode" value="url">
+      <input type="hidden" name="foreground" id="foreground" value="#D6337A">
+      <input type="hidden" name="background" id="background" value="#FFFFFF">
+      <input type="hidden" name="gradient_enabled" id="gradient_enabled" value="0">
+      <input type="hidden" name="gradient_color_2" id="gradient_color_2" value="#6D28D9">
+      <input type="hidden" name="gradient_angle" id="gradient_angle" value="135">
+      <input type="hidden" name="finder_color_mode" id="finder_color_mode" value="inherit">
+      <input type="hidden" name="finder_outer_color" id="finder_outer_color" value="#D6337A">
+      <input type="hidden" name="finder_ring_color" id="finder_ring_color" value="#FFFFFF">
+      <input type="hidden" name="finder_center_color" id="finder_center_color" value="#D6337A">
+      <input type="hidden" name="module_shape" id="module_shape" value="soft">
+      <input type="hidden" name="module_roundness" id="module_roundness" value="85">
+      <input type="hidden" name="alignment_style" id="alignment_style" value="default">
+      <input type="hidden" name="finder_shape" id="finder_shape" value="squircle">
+      <input type="hidden" name="finder_inner_shape" id="finder_inner_shape" value="squircle">
+      <input type="hidden" name="finder_center_shape" id="finder_center_shape" value="squircle">
+      <input type="hidden" name="finder_radius" id="finder_radius" value="30">
+      <input type="hidden" name="error_level" id="error_level" value="H">
+      <input type="hidden" name="resolution" id="resolution" value="1200">
+      <input type="hidden" name="margin" id="margin" value="4">
+      <input type="hidden" name="transparent" id="transparent" value="0">
+      <input type="hidden" name="logo_size" id="logo_size" value="16">
+      <input type="hidden" name="logo_plate_shape" id="logo_plate_shape" value="rounded">
+      <input type="hidden" name="logo_plate" id="logo_plate" value="1">
+      <input type="hidden" name="logo_enabled" id="logo_enabled" value="0">
+
+      <!-- LEFT: Controls -->
+      <section class="controls-pane anim-card" aria-label="QR code controls">
+        <!-- Content input -->
+        <div class="glass-card">
+          <div class="card-head">
+            <label for="data" id="data-label">Destination URL</label>
+            <div class="segmented" role="group" aria-label="Content type">
+              <button type="button" class="seg-btn active" data-mode="url" aria-pressed="true">URL</button>
+              <button type="button" class="seg-btn" data-mode="text" aria-pressed="false">Text</button>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <input id="data" name="data" type="text" inputmode="url" placeholder="https://example.com" spellcheck="false" aria-describedby="form-error">
+            <button type="button" id="clear-data" class="icon-clear" aria-label="Clear content" hidden>×</button>
+          </div>
+          <div class="input-meta">
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+            <button type="button" class="quiet-link" id="try-demo">Fill demo link ↗</button>
+          </div>
+        </div>
+
+        <!-- Presets strip -->
+        <div class="glass-card">
+          <div class="card-head compact">
+            <span class="card-label">Palettes &amp; Presets</span>
+            <button type="button" class="quiet-link" id="reset-defaults">Reset</button>
+          </div>
+          <div class="preset-grid" role="group" aria-label="Style presets">
+            {% for name, p in presets.items() %}
+            <button type="button" class="preset-chip{% if name == 'Studio Rose' %} active{% endif %}" data-preset="{{ name }}" aria-pressed="{{ 'true' if name == 'Studio Rose' else 'false' }}">
+              <span class="preset-swatch" style="background: {{ 'linear-gradient(135deg, ' + p.foreground + ', ' + p.gradient_color_2 + ')' if p.gradient_enabled else p.foreground }}; box-shadow: inset 0 0 0 2px {{ p.background }};"></span>
+              <span>{{ name }}</span>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Tabbed customization studio -->
+        <div class="glass-card tabs-card">
+          <div class="tab-bar" role="tablist" aria-label="Customization sections">
+            <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
+            <button type="button" role="tab" class="tab-btn active" data-tab="style" aria-selected="true" aria-controls="tab-style">Style</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="corners" aria-selected="false" aria-controls="tab-corners">Corners</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="colors" aria-selected="false" aria-controls="tab-colors">Colors</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="logo" aria-selected="false" aria-controls="tab-logo">Logo</button>
+            <button type="button" role="tab" class="tab-btn" data-tab="export" aria-selected="false" aria-controls="tab-export">Export</button>
+          </div>
+
+          <!-- STYLE -->
+          <div class="tab-panel" id="tab-style" role="tabpanel">
+            <div class="control-block">
+              <span class="block-title">Module pattern</span>
+              <div class="tile-grid module-shapes" role="group" aria-label="QR module pattern">
+                <button type="button" class="shape-tile" data-control="module_shape" data-value="soft" aria-pressed="true">
+                  <svg viewBox="0 0 36 36" width="30" height="30" fill="currentColor" aria-hidden="true">
+                    <path d="M5 10a5 5 0 0 1 5-5h6v6H10v6H5v-7ZM16 5h10a5 5 0 0 1 5 5v1h-5V10h-5v6h-5V5ZM5 21h5v5h6v5H10a5 5 0 0 1-5-5v-5Z"/>
+                    <circle cx="26.5" cy="25.5" r="4.5"/>
+                    <circle cx="15" cy="18" r="3"/>
+                  </svg>
+                  <span>Liquid</span>
+                </button>
+                <button type="button" class="shape-tile" data-control="module_shape" data-value="rounded" aria-pressed="false">
+                  <svg viewBox="0 0 36 36" width="30" height="30" fill="currentColor" aria-hidden="true">
+                    <rect x="4" y="4" width="10" height="10" rx="2.5"/>
+                    <rect x="13" y="4" width="10" height="10" rx="2.5"/>
+                    <rect x="22" y="13" width="10" height="10" rx="2.5"/>
+                    <rect x="4" y="22" width="10" height="10" rx="2.5"/>
+                    <rect x="13" y="13" width="10" height="10" rx="2.5"/>
+                  </svg>
+                  <span>Rounded</span>
+                </button>
+                <button type="button" class="shape-tile" data-control="module_shape" data-value="square" aria-pressed="false">
+                  <svg viewBox="0 0 36 36" width="30" height="30" fill="currentColor" aria-hidden="true">
+                    <rect x="4" y="4" width="10" height="10"/>
+                    <rect x="14" y="4" width="9" height="9"/>
+                    <rect x="22" y="13" width="10" height="10"/>
+                    <rect x="13" y="13" width="10" height="10"/>
+                    <rect x="4" y="22" width="10" height="10"/>
+                  </svg>
+                  <span>Square</span>
+                </button>
+                <button type="button" class="shape-tile" data-control="module_shape" data-value="circle" aria-pressed="false">
+                  <svg viewBox="0 0 36 36" width="30" height="30" fill="currentColor" aria-hidden="true">
+                    <circle cx="8" cy="8" r="3.8"/>
+                    <circle cx="18" cy="8" r="3.8"/>
+                    <circle cx="28" cy="8" r="3.8"/>
+                    <circle cx="8" cy="18" r="3.8"/>
+                    <circle cx="18" cy="18" r="3.8"/>
+                    <circle cx="28" cy="28" r="3.8"/>
+                    <circle cx="18" cy="28" r="3.8"/>
+                  </svg>
+                  <span>Dots</span>
+                </button>
+                <button type="button" class="shape-tile" data-control="module_shape" data-value="rounded-rect" aria-pressed="false">
+                  <svg viewBox="0 0 36 36" width="30" height="30" fill="currentColor" aria-hidden="true">
+                    <path d="M5 10a5 5 0 0 1 5-5h4v4a5 5 0 0 1-5 5H5v-4ZM22 10a5 5 0 0 1 5-5h4v4a5 5 0 0 1-5 5h-4v-4ZM13 22a5 5 0 0 1 5-5h5v5a5 5 0 0 1-5 5h-5v-5ZM5 26a5 5 0 0 1 5-5h4v4a5 5 0 0 1-5 5H5v-4Z"/>
+                  </svg>
+                  <span>Classy</span>
+                </button>
+                <button type="button" class="shape-tile" data-control="module_shape" data-value="vertical-pill" aria-pressed="false">
+                  <svg viewBox="0 0 36 36" width="30" height="30" fill="currentColor" aria-hidden="true">
+                    <rect x="5" y="4" width="6.5" height="20" rx="3.25"/>
+                    <rect x="14.75" y="10" width="6.5" height="22" rx="3.25"/>
+                    <rect x="24.5" y="4" width="6.5" height="12" rx="3.25"/>
+                    <rect x="24.5" y="20" width="6.5" height="12" rx="3.25"/>
+                    <rect x="5" y="27" width="6.5" height="5.5" rx="2.75"/>
+                  </svg>
+                  <span>V-Bars</span>
+                </button>
+                <button type="button" class="shape-tile" data-control="module_shape" data-value="horizontal-pill" aria-pressed="false">
+                  <svg viewBox="0 0 36 36" width="30" height="30" fill="currentColor" aria-hidden="true">
+                    <rect x="4" y="5" width="20" height="6.5" rx="3.25"/>
+                    <rect x="10" y="14.75" width="22" height="6.5" rx="3.25"/>
+                    <rect x="4" y="24.5" width="12" height="6.5" rx="3.25"/>
+                    <rect x="20" y="24.5" width="12" height="6.5" rx="3.25"/>
+                    <rect x="27" y="5" width="5.5" height="6.5" rx="2.75"/>
+                  </svg>
+                  <span>H-Bars</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="range-head">
+                <label for="module-roundness-range">Corner roundness</label>
+                <output id="roundness-output">85%</output>
+              </div>
+              <input id="module-roundness-range" type="range" min="0" max="100" value="85">
+              <p class="field-hint" id="roundness-help">Smooths outer corners and inner curves on Liquid, Rounded, and Classy patterns.</p>
+            </div>
+
+            <div class="control-block">
+              <span class="block-title">Alignment marks <small class="muted-inline">(bottom-right inset marker)</small></span>
+              <div class="segmented full" role="group" aria-label="Alignment mark style">
+                <button type="button" class="seg-btn active" data-align="default" aria-pressed="true">Match body</button>
+                <button type="button" class="seg-btn" data-align="rounded" aria-pressed="false">Rounded</button>
+                <button type="button" class="seg-btn" data-align="dots" aria-pressed="false">Dots</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CORNERS -->
+          <div class="tab-panel" id="tab-corners" role="tabpanel" hidden>
+            <div class="control-block">
+              <label class="toggle-row">
+                <input type="checkbox" id="sync-corners" checked>
+                <span>
+                  <strong>Sync all three corner parts</strong>
+                  <small>Updates the outer frame, inner ring, and center dot of all 3 finder patterns together.</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="control-block" id="corner-outer-block">
+              <span class="block-title" id="outer-shape-label">Corner marker shape</span>
+              <div class="tile-grid finder-shapes" data-target="finder_shape" role="group" aria-label="Outer corner marker shape">
+                <button type="button" class="shape-tile compact" data-value="square" aria-pressed="false">
+                  <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="22" height="22" fill="none" stroke="currentColor" stroke-width="4"/><rect x="10" y="10" width="8" height="8" fill="currentColor"/></svg>
+                  <span>Square</span>
+                </button>
+                <button type="button" class="shape-tile compact" data-value="rounded" aria-pressed="false">
+                  <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><rect x="10" y="10" width="8" height="8" rx="2" fill="currentColor"/></svg>
+                  <span>Rounded</span>
+                </button>
+                <button type="button" class="shape-tile compact" data-value="squircle" aria-pressed="true">
+                  <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="7.5" fill="none" stroke="currentColor" stroke-width="4"/><rect x="10" y="10" width="8" height="8" rx="3" fill="currentColor"/></svg>
+                  <span>Squircle</span>
+                </button>
+                <button type="button" class="shape-tile compact" data-value="circle" aria-pressed="false">
+                  <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="14" cy="14" r="4.5" fill="currentColor"/></svg>
+                  <span>Circle</span>
+                </button>
+                <button type="button" class="shape-tile compact" data-value="custom" aria-pressed="false">
+                  <svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 2"/><circle cx="14" cy="14" r="4" fill="currentColor"/></svg>
+                  <span>Custom</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-block" id="corner-inner-block" hidden>
+              <span class="block-title">Inner ring cutout</span>
+              <div class="segmented full" data-target="finder_inner_shape" role="group" aria-label="Inner ring shape">
+                <button type="button" class="seg-btn" data-value="square">Square</button>
+                <button type="button" class="seg-btn" data-value="rounded">Rounded</button>
+                <button type="button" class="seg-btn active" data-value="squircle">Squircle</button>
+                <button type="button" class="seg-btn" data-value="circle">Circle</button>
+                <button type="button" class="seg-btn" data-value="custom">Custom</button>
+              </div>
+            </div>
+
+            <div class="control-block" id="corner-center-block" hidden>
+              <span class="block-title">Center dot</span>
+              <div class="segmented full" data-target="finder_center_shape" role="group" aria-label="Center dot shape">
+                <button type="button" class="seg-btn" data-value="square">Square</button>
+                <button type="button" class="seg-btn" data-value="rounded">Rounded</button>
+                <button type="button" class="seg-btn active" data-value="squircle">Squircle</button>
+                <button type="button" class="seg-btn" data-value="circle">Circle</button>
+                <button type="button" class="seg-btn" data-value="custom">Custom</button>
+              </div>
+            </div>
+
+            <div class="control-block" id="corner-radius-block" hidden>
+              <div class="range-head">
+                <label for="finder-radius-range">Custom corner radius</label>
+                <output id="finder-radius-output">30%</output>
+              </div>
+              <input id="finder-radius-range" type="range" min="0" max="50" value="30">
+            </div>
+
+            <div class="control-block divider-top">
+              <label class="toggle-row">
+                <input type="checkbox" id="custom-finder-colors">
+                <span>
+                  <strong>Custom corner colours</strong>
+                  <small>Give the outer frame, inner ring, and center dot their own colours.</small>
+                </span>
+              </label>
+              <div class="mini-color-grid" id="finder-color-fields" hidden>
+                <label class="mini-color-card">
+                  <span>Outer frame</span>
+                  <div class="mini-color-row">
+                    <span class="swatch-shell small" style="--sw:#D6337A">
+                      <input type="color" class="color-native" data-color="finder_outer_color" value="#D6337A" aria-label="Outer frame colour">
+                    </span>
+                    <input type="text" class="hex-mini" id="finder_outer_color-hex" value="#D6337A" maxlength="7" spellcheck="false">
+                  </div>
+                </label>
+                <label class="mini-color-card">
+                  <span>Inner ring</span>
+                  <div class="mini-color-row">
+                    <span class="swatch-shell small" style="--sw:#FFFFFF">
+                      <input type="color" class="color-native" data-color="finder_ring_color" value="#FFFFFF" aria-label="Inner ring colour">
+                    </span>
+                    <input type="text" class="hex-mini" id="finder_ring_color-hex" value="#FFFFFF" maxlength="7" spellcheck="false">
+                  </div>
+                </label>
+                <label class="mini-color-card">
+                  <span>Center dot</span>
+                  <div class="mini-color-row">
+                    <span class="swatch-shell small" style="--sw:#D6337A">
+                      <input type="color" class="color-native" data-color="finder_center_color" value="#D6337A" aria-label="Center dot colour">
+                    </span>
+                    <input type="text" class="hex-mini" id="finder_center_color-hex" value="#D6337A" maxlength="7" spellcheck="false">
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLORS -->
+          <div class="tab-panel" id="tab-colors" role="tabpanel" hidden>
+            <div class="color-tools-bar">
+              <span class="block-title">Palette &amp; colour values</span>
+              <button type="button" class="pill-mini" id="swap-colors" title="Swap foreground and background colours">⇄ Swap</button>
+            </div>
+
+            <div class="color-cards">
+              <div class="color-card">
+                <div class="color-card-top">
+                  <span class="swatch-shell large" id="fg-swatch-shell" style="--sw:#D6337A">
+                    <input id="foreground-picker" class="color-native" type="color" data-color="foreground" value="#D6337A" aria-label="Pick QR colour">
+                  </span>
+                  <div class="color-card-meta">
+                    <label for="foreground-picker">QR colour</label>
+                    <span class="color-sub" id="fg-hint">Modules &amp; eyes</span>
+                  </div>
+                  <button type="button" class="eyedrop-btn" data-eyedrop="foreground" title="Pick colour from screen" aria-label="Pick QR colour from screen" hidden>Pipette</button>
+                </div>
+                <label class="value-field">HEX<input id="foreground-hex" value="#D6337A" maxlength="7" spellcheck="false"></label>
+                <label class="value-field">RGB<input id="foreground-rgb" value="214, 51, 122" maxlength="16"></label>
+                <div class="swatch-row" aria-label="Quick foreground colours">
+                  <button type="button" class="dot-swatch" data-swatch="#141413" style="--sw:#141413" title="Ink"></button>
+                  <button type="button" class="dot-swatch" data-swatch="#D6337A" style="--sw:#D6337A" title="Studio Rose"></button>
+                  <button type="button" class="dot-swatch" data-swatch="#8B2D5D" style="--sw:#8B2D5D" title="Plum"></button>
+                  <button type="button" class="dot-swatch" data-swatch="#4C4F8F" style="--sw:#4C4F8F" title="Twilight"></button>
+                  <button type="button" class="dot-swatch" data-swatch="#355E4B" style="--sw:#355E4B" title="Sage"></button>
+                  <button type="button" class="dot-swatch" data-swatch="#0369A1" style="--sw:#0369A1" title="Ocean"></button>
+                  <button type="button" class="dot-swatch" data-swatch="#5C3A21" style="--sw:#5C3A21" title="Espresso"></button>
+                </div>
+              </div>
+
+              <div class="color-card">
+                <div class="color-card-top">
+                  <span class="swatch-shell large" id="bg-swatch-shell" style="--sw:#FFFFFF">
+                    <input id="background-picker" class="color-native" type="color" data-color="background" value="#FFFFFF" aria-label="Pick background colour">
+                  </span>
+                  <div class="color-card-meta">
+                    <label for="background-picker">Background</label>
+                    <span class="color-sub" id="bg-hint">Canvas &amp; quiet zone</span>
+                  </div>
+                  <button type="button" class="eyedrop-btn" data-eyedrop="background" title="Pick colour from screen" aria-label="Pick background colour from screen" hidden>Pipette</button>
+                </div>
+                <label class="value-field">HEX<input id="background-hex" value="#FFFFFF" maxlength="7" spellcheck="false"></label>
+                <label class="value-field">RGB<input id="background-rgb" value="255, 255, 255" maxlength="16"></label>
+                <label class="check-inline">
+                  <input type="checkbox" id="transparent-toggle">
+                  Transparent background
+                </label>
+              </div>
+            </div>
+
+            <!-- Live Contrast Meter -->
+            <div class="contrast-card" id="contrast-banner" data-state="good">
+              <div class="contrast-top">
+                <div>
+                  <strong id="contrast-label">Contrast 4.86:1 · Scan-ready</strong>
+                  <p id="contrast-desc">Meets recommended 4.5:1 ratio for reliable camera scanning.</p>
+                </div>
+                <button type="button" class="fix-btn" id="fix-contrast" hidden>Auto-fix</button>
+              </div>
+              <div class="contrast-track" aria-hidden="true">
+                <div class="contrast-fill" id="contrast-fill" style="width: 24%"></div>
+                <span class="contrast-mark" style="left: 21.4%" title="4.5:1 threshold"></span>
+              </div>
+            </div>
+
+            <!-- Linear Gradient -->
+            <div class="control-block divider-top">
+              <label class="toggle-row">
+                <input type="checkbox" id="gradient-toggle">
+                <span>
+                  <strong>Linear gradient</strong>
+                  <small>Blend smoothly from your QR colour into a second stop.</small>
+                </span>
+              </label>
+              <div id="gradient-fields" class="gradient-box" hidden>
+                <div class="gradient-preview-bar" id="gradient-preview-bar" aria-hidden="true"></div>
+                <div class="gradient-row">
+                  <div class="mini-color-card">
+                    <span>Second stop</span>
+                    <div class="mini-color-row">
+                      <span class="swatch-shell small" id="grad2-swatch-shell" style="--sw:#6D28D9">
+                        <input type="color" class="color-native" data-color="gradient_color_2" value="#6D28D9" aria-label="Second gradient colour">
+                      </span>
+                      <input type="text" class="hex-mini" id="gradient_color_2-hex" value="#6D28D9" maxlength="7" spellcheck="false">
+                    </div>
+                  </div>
+                  <div class="gradient-angle-box">
+                    <div class="range-head">
+                      <label for="gradient-angle-range">Angle</label>
+                      <output id="gradient-angle-output">135°</output>
+                    </div>
+                    <input id="gradient-angle-range" type="range" min="0" max="360" step="5" value="135">
+                    <div class="angle-chips">
+                      <button type="button" data-angle="90">→ 90°</button>
+                      <button type="button" data-angle="135">↘ 135°</button>
+                      <button type="button" data-angle="180">↓ 180°</button>
+                      <button type="button" data-angle="45">↗ 45°</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOGO -->
+          <div class="tab-panel" id="tab-logo" role="tabpanel" hidden>
+            <div class="control-block">
+              <div class="logo-dropzone" id="logo-dropzone">
+                <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" class="file-input-overlay" aria-label="Upload center logo">
+                <div id="logo-empty-state" class="logo-empty">
+                  <div class="upload-icon" aria-hidden="true">↑</div>
+                  <strong>Drop or choose a center logo</strong>
+                  <span>PNG, JPG, or WebP · Square works best · Max 2 MB</span>
+                </div>
+                <div id="logo-selected-state" class="logo-selected" hidden>
+                  <img id="logo-thumb" alt="Selected logo preview">
+                  <div class="logo-meta">
+                    <strong id="logo-filename">logo.png</strong>
+                    <span>High (30%) error correction locked on automatically</span>
+                  </div>
+                  <button type="button" id="remove-logo" class="remove-btn">Remove</button>
+                </div>
+              </div>
+              <label class="check-inline logo-enable-row">
+                <input type="checkbox" id="logo-enabled-toggle">
+                Show logo in center
+              </label>
+            </div>
+
+            <div class="control-block">
+              <div class="range-head">
+                <label for="logo-size-range">Logo size</label>
+                <output id="logo-size-output">16%</output>
+              </div>
+              <input id="logo-size-range" type="range" min="8" max="24" value="16">
+              <p class="field-hint">14–20% balances crisp visibility and instant phone scanning.</p>
+            </div>
+
+            <div class="control-block">
+              <span class="block-title">Cutout plate behind logo</span>
+              <div class="segmented full" role="group" aria-label="Logo plate shape">
+                <button type="button" class="seg-btn active" data-plate="rounded">Rounded square</button>
+                <button type="button" class="seg-btn" data-plate="circle">Circle</button>
+                <button type="button" class="seg-btn" data-plate="none">None</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- EXPORT -->
+          <div class="tab-panel" id="tab-export" role="tabpanel" hidden>
+            <div class="control-block">
+              <span class="block-title">PNG export size</span>
+              <div class="segmented full" role="group" aria-label="PNG size">
+                <button type="button" class="seg-btn" data-res="512">512</button>
+                <button type="button" class="seg-btn" data-res="800">800</button>
+                <button type="button" class="seg-btn active" data-res="1200">1200</button>
+                <button type="button" class="seg-btn" data-res="1600">1600</button>
+                <button type="button" class="seg-btn" data-res="2000">2000</button>
+              </div>
+              <p class="field-hint">1200 px for web and slides; 2000 px or vector SVG for print.</p>
+            </div>
+
+            <div class="control-block">
+              <div class="range-head">
+                <label for="margin-range">Quiet zone (border padding)</label>
+                <output id="margin-output">4 modules</output>
+              </div>
+              <input id="margin-range" type="range" min="2" max="8" value="4">
+              <p class="field-hint">ISO recommends 4 modules of clean border around the matrix.</p>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head">
+                <span class="block-title">Error correction</span>
+                <span class="ec-note" id="ec-auto-note" hidden>Auto H (logo active)</span>
+              </div>
+              <div class="ec-grid" role="group" aria-label="Error correction level">
+                <button type="button" class="ec-card" data-ec="L"><strong>L</strong><span>7%</span></button>
+                <button type="button" class="ec-card" data-ec="M"><strong>M</strong><span>15%</span></button>
+                <button type="button" class="ec-card" data-ec="Q"><strong>Q</strong><span>25%</span></button>
+                <button type="button" class="ec-card active" data-ec="H"><strong>H</strong><span>30%</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Sticky Live Museum-Mat Preview -->
+      <aside class="preview-pane anim-card" aria-label="Live QR code preview">
+        <div class="glass-card preview-card">
+          <div class="preview-toolbar">
+            <div class="surface-switch" role="group" aria-label="Preview backdrop surface">
+              <button type="button" class="surface-btn active" data-surface="light" title="White mat">Light</button>
+              <button type="button" class="surface-btn" data-surface="dark" title="Dark surface">Dark</button>
+              <button type="button" class="surface-btn" data-surface="checker" title="Transparency checker">Checker</button>
+            </div>
+            <button type="button" class="pill-mini" id="open-lightbox" disabled title="Open full-screen scan preview">⤢ Inspect</button>
+          </div>
+
+          <div class="preview-stage surface-light" id="preview-stage">
+            <div class="loading-pill" id="loading-pill" hidden>
+              <span class="spinner"></span>
+              <span>Rendering</span>
+            </div>
+            <div class="empty-preview" id="empty-preview">
+              <div class="empty-badge" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="38" height="38" fill="none">
+                  <rect x="6" y="6" width="14" height="14" rx="4" stroke="currentColor" stroke-width="2.6"/>
+                  <rect x="10.5" y="10.5" width="5" height="5" rx="1.5" fill="currentColor"/>
+                  <rect x="28" y="6" width="14" height="14" rx="4" stroke="currentColor" stroke-width="2.6"/>
+                  <rect x="32.5" y="10.5" width="5" height="5" rx="1.5" fill="currentColor"/>
+                  <rect x="6" y="28" width="14" height="14" rx="4" stroke="currentColor" stroke-width="2.6"/>
+                  <rect x="10.5" y="32.5" width="5" height="5" rx="1.5" fill="currentColor"/>
+                  <circle cx="31" cy="31" r="2.8" fill="currentColor"/>
+                  <circle cx="39" cy="31" r="2.8" fill="currentColor"/>
+                  <circle cx="31" cy="39" r="2.8" fill="currentColor"/>
+                  <rect x="36" y="36" width="6" height="6" rx="2" fill="currentColor"/>
+                </svg>
+              </div>
+              <strong>Your canvas is ready</strong>
+              <span>Paste a link or click <em>Fill demo link</em> to render and verify locally.</span>
+            </div>
+            <img id="preview-image" alt="Generated QR code preview" hidden>
+          </div>
+
+          <div class="status-strip" id="status-card" data-state="idle" aria-live="polite">
+            <span class="status-dot"></span>
+            <div class="status-body">
+              <div class="status-top">
+                <strong id="scan-status">Waiting for content</strong>
+                <span class="meta-chips" id="meta-chips" hidden>
+                  <span id="meta-contrast"></span>
+                  <span id="meta-version"></span>
+                </span>
+              </div>
+              <p id="scan-message">Enter a URL or text to run a local ZXing-C++ decode check.</p>
+            </div>
+          </div>
+
+          <div class="export-actions">
+            <button type="button" class="btn-primary" id="download" disabled>
+              Download PNG <span id="download-size">1200 px</span>
+            </button>
+            <div class="btn-row">
+              <button type="button" class="btn-secondary" id="download-svg" disabled>Download SVG</button>
+              <button type="button" class="btn-secondary" id="copy-png" disabled>Copy PNG</button>
+            </div>
+            <button type="submit" class="sr-only" id="generate">Generate QR preview</button>
+          </div>
+
+          <p class="download-hint" id="download-hint" hidden></p>
+          <p class="phone-note">Verify once with your phone camera before printing.</p>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <!-- Full-size phone-scan lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Full-size QR scan preview">
+    <div class="lightbox-backdrop" id="lightbox-close-bg"></div>
+    <div class="lightbox-card" id="lightbox-card">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">×</button>
+      <div class="lightbox-stage">
+        <img id="lightbox-image" alt="Full-size QR code for phone scanning">
+      </div>
+      <p class="lightbox-caption">Hold your phone camera 20–30 cm away to test scanning directly from screen.</p>
+    </div>
+  </div>
+</body>
+</html>
