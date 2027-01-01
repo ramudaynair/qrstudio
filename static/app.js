@@ -134,38 +134,6 @@
     }
   }
 
-  // ---------- Theme Switching (Daylight <-> Blossom) ----------
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      'content',
-      theme === 'blossom' ? '#5872a6' : '#fdfcfb'
-    );
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      const active = btn.dataset.themePick === theme;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-    try { localStorage.setItem('qr_studio_theme', theme); } catch (_) { /* ignore */ }
-    if (hasGsap() && !reduceMotion) {
-      gsap.fromTo(
-        '.glass-card',
-        { y: 6, scale: 0.992 },
-        { y: 0, scale: 1, duration: 0.4, stagger: 0.04, ease: 'power2.out', clearProps: 'transform' }
-      );
-    }
-    const activeTab = document.querySelector('.tab-btn.active');
-    requestAnimationFrame(() => animateTabIndicator(activeTab, true));
-  }
-
-  document.querySelectorAll('.theme-btn').forEach(btn => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.themePick));
-  });
-  try {
-    const saved = localStorage.getItem('qr_studio_theme');
-    if (saved === 'blossom' || saved === 'daylight') applyTheme(saved);
-  } catch (_) { /* ignore */ }
-
   // ---------- Progressive EyeDropper API ----------
   if (typeof window.EyeDropper === 'function') {
     document.querySelectorAll('[data-eyedrop]').forEach(btn => {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="daylight">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,12 +13,6 @@
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-  <!-- Full-viewport backdrop used in Blossom glass theme -->
-  <div class="blossom-backdrop" aria-hidden="true">
-    <img src="{{ url_for('static', filename='assets/bg-blossom.jpg') }}" alt="">
-    <div class="blossom-veil"></div>
-  </div>
-
   <div class="page-shell">
     <!-- Minimal editorial top bar -->
     <header class="topbar anim-top">
@@ -35,10 +29,6 @@
       </div>
 
       <div class="topbar-right">
-        <div class="theme-switch" role="group" aria-label="Visual theme">
-          <button type="button" class="theme-btn active" data-theme-pick="daylight" aria-pressed="true">Daylight</button>
-          <button type="button" class="theme-btn" data-theme-pick="blossom" aria-pressed="false">Blossom</button>
-        </div>
         <div class="local-pill" title="Runs completely offline on your machine">
           <span class="local-dot" aria-hidden="true"></span>
           <span>Local</span>
