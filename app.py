@@ -51,10 +51,14 @@ def index():
 @app.post("/api/generate")
 def generate():
     try:
-        data, settings, image, status, decoded, warnings, scan_message, meta, qr, logo_uri = generate_from_form(
-            request.form, request.files
-        )
         download_mode = request.form.get("download", "")
+        data, settings, warnings = validate_request(request.form)
+        logo, logo_uri = _read_logo(request.files, settings["logo_enabled"])
+        render_settings = settings
+        if download_mode not in ("1", "svg") and settings["resolution"] > 600:
+            # Cap live preview rasterization at 600px for fast, low-memory cloud previews.
+            render_settings = {**settings, "resolution": 600}
+        image, status, decoded, scan_message, meta, qr = build_qr_meta(data, render_settings, logo)
         can_download = status == "Not tested" or decoded == data
 
         if download_mode in ("1", "svg"):

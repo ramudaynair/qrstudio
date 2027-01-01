@@ -378,8 +378,8 @@ def render_matrix(qr, settings: dict, logo=None) -> Image.Image:
     align_cells = _alignment_cells(qr) if alignment_style != "default" else set()
     logo_active = logo is not None
 
-    # Use 2x-4x supersampling depending on export size to stay fast yet ultra-crisp.
-    scale = SUPERSAMPLE if resolution <= 1200 else 2
+    # Use 3x supersampling up to 800px and 2x above to stay crisp within 512MB cloud memory.
+    scale = 3 if resolution <= 800 else 2
     hi_res = resolution * scale
     cell = hi_res / (n + margin * 2)
     offset = margin * cell
@@ -494,13 +494,13 @@ def render_matrix(qr, settings: dict, logo=None) -> Image.Image:
         bg_rgb = _hex_to_rgb(bg_hex)
         canvas = Image.new("RGBA", (hi_res, hi_res), (*bg_rgb, 255))
 
-    # Paint body mask with solid colour or linear gradient.
+    # Paint body mask with solid colour tuple (zero extra layer allocation) or linear gradient.
+    grad_rgba = None
     if gradient_enabled and fg2_hex.upper() != fg_hex.upper():
-        grad = _make_gradient_image(hi_res, fg_hex, fg2_hex, gradient_angle).convert("RGBA")
-        canvas.paste(grad, (0, 0), body_mask)
+        grad_rgba = _make_gradient_image(hi_res, fg_hex, fg2_hex, gradient_angle).convert("RGBA")
+        canvas.paste(grad_rgba, (0, 0), body_mask)
     else:
-        fg_layer = Image.new("RGBA", (hi_res, hi_res), (*_hex_to_rgb(fg_hex), 255))
-        canvas.paste(fg_layer, (0, 0), body_mask)
+        canvas.paste((*_hex_to_rgb(fg_hex), 255), (0, 0), body_mask)
 
     # Draw finder patterns separately with exact 7:5:3 geometry and clean alpha punching.
     outer_shape, inner_shape, center_shape = _effective_finder_shapes(settings)
@@ -541,22 +541,15 @@ def render_matrix(qr, settings: dict, logo=None) -> Image.Image:
         f_center_draw.rounded_rectangle((cx0, cy0, cx0 + cw, cy0 + cw), radius=crad, fill=255)
 
     # Paint ring background (only when opaque or explicitly custom colored).
-    if not transparent:
-        ring_layer = Image.new("RGBA", (hi_res, hi_res), (*_hex_to_rgb(ring_hex), 255))
-        canvas.paste(ring_layer, (0, 0), finder_ring_mask)
-    elif use_custom_finder_colors and ring_hex.upper() != bg_hex.upper():
-        ring_layer = Image.new("RGBA", (hi_res, hi_res), (*_hex_to_rgb(ring_hex), 255))
-        canvas.paste(ring_layer, (0, 0), finder_ring_mask)
+    if (not transparent) or (use_custom_finder_colors and ring_hex.upper() != bg_hex.upper()):
+        canvas.paste((*_hex_to_rgb(ring_hex), 255), (0, 0), finder_ring_mask)
 
-    if gradient_enabled and not use_custom_finder_colors and fg2_hex.upper() != fg_hex.upper():
-        grad = _make_gradient_image(hi_res, fg_hex, fg2_hex, gradient_angle).convert("RGBA")
-        canvas.paste(grad, (0, 0), finder_outer_mask)
-        canvas.paste(grad, (0, 0), finder_center_mask)
+    if grad_rgba is not None and not use_custom_finder_colors:
+        canvas.paste(grad_rgba, (0, 0), finder_outer_mask)
+        canvas.paste(grad_rgba, (0, 0), finder_center_mask)
     else:
-        outer_layer = Image.new("RGBA", (hi_res, hi_res), (*_hex_to_rgb(outer_hex), 255))
-        center_layer = Image.new("RGBA", (hi_res, hi_res), (*_hex_to_rgb(center_hex), 255))
-        canvas.paste(outer_layer, (0, 0), finder_outer_mask)
-        canvas.paste(center_layer, (0, 0), finder_center_mask)
+        canvas.paste((*_hex_to_rgb(outer_hex), 255), (0, 0), finder_outer_mask)
+        canvas.paste((*_hex_to_rgb(center_hex), 255), (0, 0), finder_center_mask)
 
     # Optional center logo with crisp antialiased plate/cutout.
     if logo is not None:

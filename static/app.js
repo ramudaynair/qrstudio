@@ -409,16 +409,18 @@
         body: new FormData(form),
         signal: controller.signal,
       });
-      const result = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const result = contentType.includes('application/json') ? await response.json() : {};
       if (myId !== reqId) return;
 
       if (!response.ok) {
-        formError.textContent = result.error || 'Check the entered content.';
+        const msg = result.error || `Server error (${response.status}). Please try again.`;
+        formError.textContent = msg;
         formError.hidden = false;
         dataInput.setAttribute('aria-invalid', 'true');
         statusCard.dataset.state = 'attention';
         statusTitle.textContent = 'Needs attention';
-        statusMessage.textContent = result.error || 'Fix the input to generate a preview.';
+        statusMessage.textContent = msg;
         metaChips.hidden = true;
         setExportButtons(false);
         return;
@@ -460,7 +462,7 @@
       if (err.name === 'AbortError' || myId !== reqId) return;
       statusCard.dataset.state = 'attention';
       statusTitle.textContent = 'Renderer unreachable';
-      statusMessage.textContent = 'Could not reach the local server. Make sure app.py is running.';
+      statusMessage.textContent = 'Could not reach the QR server. Please wait a moment and try again.';
       setExportButtons(false);
     } finally {
       if (myId === reqId) loadingPill.hidden = true;
