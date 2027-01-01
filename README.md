@@ -1,4 +1,4 @@
-# QR Studio
+# qrstudio
 
 A local Flask app for creating styled QR codes for any link or text. It generates the QR matrix on your machine, renders antialiased 4x-supersampled PNG and vector SVG outputs using neighbor-aware module geometry (inspired by `qr-code-styling` and `python-qrcode`), and verifies each preview and export with an independent ZXing-C++ decode check.
 
