@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none">
+  <style>
+    line { stroke: #141413; }
+    @media (prefers-color-scheme: dark) {
+      line { stroke: #ffffff; }
+    }
+  </style>
+  <g stroke-width="2.8" stroke-linecap="round">
+    <line x1="14" y1="3" x2="14" y2="25"/>
+    <line x1="3" y1="14" x2="25" y2="14"/>
+    <line x1="6.2" y1="6.2" x2="21.8" y2="21.8"/>
+    <line x1="21.8" y1="6.2" x2="6.2" y2="21.8"/>
+  </g>
+</svg>
